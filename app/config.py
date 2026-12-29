@@ -1,8 +1,8 @@
 """
 All settings live here, in ONE place.
 
-Values come from environment variables or the .env file in the project root.
-No other module reads os.environ directly. They all do:
+The modular app's values come from environment variables or the .env file
+in the project root. Its modules all do:
 
     from app.config import get_settings
     settings = get_settings()
@@ -25,12 +25,13 @@ class Settings(BaseSettings):
 
     app_name: str = "DocuMind"
 
-    # ---- OpenAI ----
+    # ---- Model providers ----
     # SecretStr hides the key when printed or logged: it shows '**********'.
-    openai_api_key: SecretStr | None = None
-    llm_model: str = "gpt-4o-mini"
+    groq_api_key: SecretStr | None = None
+    hf_token: SecretStr | None = None
+    llm_model: str = "openai/gpt-oss-20b"
     temperature: float = 0.0
-    embedding_model: str = "text-embedding-3-small"
+    embedding_model: str = "BAAI/bge-small-en-v1.5"
 
     # ---- Vector store (Chroma, saved on disk) ----
     chroma_path: str = "storage/chroma"  # relative to the project folder

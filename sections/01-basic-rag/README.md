@@ -32,7 +32,7 @@ and can cite sources. Fine-tuning is for changing a model's *style or behaviour*
 |---|---|---|
 | 1.1 | What we'll build, and what "AI system design" means | 🎓 |
 | 1.2 | RAG in one picture | 🎓 |
-| 1.3 | Setup: uv, OpenAI key, `.env`, `config.py`, `check_setup.py` | 🛠️ |
+| 1.3 | Setup: uv, Groq key, `.env`, `config.py`, `check_setup.py` | 🛠️ |
 | 1.4 | RAG in one file with LangChain (`naive_rag.py`) | 🛠️ |
 | 1.5 | Why a single file breaks down | 🎓 |
 | 1.6 | LangGraph basics: state, nodes, edges | 🎓 |
@@ -71,7 +71,7 @@ powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | ie
 curl -LsSf https://astral.sh/uv/install.sh | sh
 
 uv sync                                     # install everything into .venv
-cp .env.example .env                        # then paste your key after OPENAI_API_KEY=
+cp .env.example .env                        # then paste your key after GROQ_API_KEY=
 uv run python scripts/check_setup.py        # ✅ / ❌ for Python, .env, key, and a test call
 ```
 
@@ -90,9 +90,9 @@ About 60 lines, top to bottom:
 |---|---|
 | 1. Load | read `.md` files → `Document(page_content, metadata)` |
 | 2. Chunk | `RecursiveCharacterTextSplitter(chunk_size=800, chunk_overlap=150)` |
-| 3. Embed + store | `InMemoryVectorStore.from_documents(chunks, OpenAIEmbeddings())` |
+| 3. Embed + store | `InMemoryVectorStore.from_documents(chunks, HuggingFaceEmbeddings())` |
 | 4. Retrieve | `vector_store.as_retriever(search_kwargs={"k": 4})` |
-| 5. Generate | `ChatPromptTemplate` → `ChatOpenAI` (`prompt \| llm`) |
+| 5. Generate | `ChatPromptTemplate` → `ChatGroq` (`prompt \| llm`) |
 
 **Key ideas in one line each:**
 - **Chunk:** LLM prompts have limited room, and small focused pieces are easier to match than whole files.
@@ -106,7 +106,7 @@ About 60 lines, top to bottom:
 |---|---|
 | Vectors live in memory | Every start re-embeds every document: slow, and you pay again |
 | Settings hard-coded | A different model or chunk size means editing code |
-| Everything at module level | Nothing can be tested without calling OpenAI |
+| Everything at module level | Nothing can be tested without calling Groq |
 | Load, retrieve and answer tangled together | Improving retrieval later means rewriting the whole file |
 
 ## 🎓 1.6 LangGraph basics
@@ -164,8 +164,8 @@ v0.4:   START → route ─┬─► chat
 app/
 ├── config.py                ← all settings, read from .env
 ├── providers/               ← ONE factory function per outside service
-│   ├── llm.py               ←   get_llm()          → ChatOpenAI
-│   ├── embeddings.py        ←   get_embeddings()   → OpenAIEmbeddings
+│   ├── llm.py               ←   get_llm()          → ChatGroq
+│   ├── embeddings.py        ←   get_embeddings()   → HuggingFaceEmbeddings
 │   └── vectorstore.py       ←   get_vector_store() → Chroma, saved on disk
 ├── ingestion/
 │   ├── loaders.py           ← .md / .txt / .pdf → Documents (PDF: one per page)
@@ -200,7 +200,7 @@ Streamlit chat box  or  cli.py chat
        ├─ retrieve node → retriever.invoke(question)     graph/nodes.py → retrieval/retriever.py → Chroma
        │     state["documents"] = [4 chunks]
        └─ generate node → generate_answer(...)           graph/nodes.py → generation/generator.py
-             RAG_PROMPT + history + format_context(documents) → ChatOpenAI
+             RAG_PROMPT + history + format_context(documents) → ChatGroq
              state["answer"] = "You get 24 days of paid leave [1]."
 ```
 

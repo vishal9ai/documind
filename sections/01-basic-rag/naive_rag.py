@@ -9,6 +9,7 @@ everything in one place. Next we refactor it into the modular app/ package.
 Run:  uv run python sections/01-basic-rag/naive_rag.py
 """
 
+import os
 import sys
 from pathlib import Path
 
@@ -16,16 +17,27 @@ from dotenv import load_dotenv
 from langchain_core.documents import Document
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.vectorstores import InMemoryVectorStore
-from langchain_openai import ChatOpenAI, OpenAIEmbeddings
+from langchain_groq import ChatGroq
+from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 sys.stdout.reconfigure(encoding="utf-8")  # print emojis safely on Windows consoles
 
 ROOT = Path(__file__).resolve().parents[2]
-load_dotenv(ROOT / ".env")  # puts OPENAI_API_KEY into the environment
+load_dotenv(ROOT / ".env")  # loads provider credentials and model settings
 
-llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
-embeddings = OpenAIEmbeddings(model="text-embedding-3-small")
+llm = ChatGroq(
+    model=os.getenv("LLM_MODEL", "openai/gpt-oss-20b"),
+    temperature=float(os.getenv("TEMPERATURE", "0.0")),
+    api_key=os.getenv("GROQ_API_KEY"),
+)
+embedding_model_kwargs = {}
+if token := os.getenv("HF_TOKEN"):
+    embedding_model_kwargs["token"] = token
+embeddings = HuggingFaceEmbeddings(
+    model_name=os.getenv("EMBEDDING_MODEL", "BAAI/bge-small-en-v1.5"),
+    model_kwargs=embedding_model_kwargs,
+)
 
 # 1. LOAD: read every markdown file into LangChain Documents
 documents = []
