@@ -6,13 +6,13 @@
 
 **Estimated length:** about 22–26 hours of video (roughly 35% theory, 65% hands-on).
 
-**Tech stack:** Python · OpenAI API (chat + embeddings) · **LangChain** (loaders, splitters, prompts, vector stores) · **LangGraph** (the RAG flow as a graph, later agents) · Chroma → Qdrant · FastAPI · Streamlit · Redis/Postgres · Docker · **Google Cloud** (`gcloud` CLI) for deployment and every cloud service.
+**Tech stack:** Python · Groq API (chat) · Hugging Face (embeddings) · **LangChain** (loaders, splitters, prompts, vector stores) · **LangGraph** (the RAG flow as a graph, later agents) · Chroma → Qdrant · FastAPI · Streamlit · Redis/Postgres · Docker · **Google Cloud** (`gcloud` CLI) for deployment and every cloud service.
 
 ---
 
 ## How the code is organized (it stays the same for the whole course)
 
-Every folder has one job. To swap a component (one OpenAI model for another, Chroma → Qdrant), you change one small function and nothing else.
+Every folder has one job. To swap a component (one chat or embedding model for another, Chroma → Qdrant), you change one small function and nothing else.
 
 ```
 documind/
@@ -21,8 +21,8 @@ documind/
 │   ├── main.py                # FastAPI entry point
 │   │
 │   ├── providers/             # "plugs" for outside services: one factory function each
-│   │   ├── llm.py             #   get_llm()          → ChatOpenAI
-│   │   ├── embeddings.py      #   get_embeddings()   → OpenAIEmbeddings
+│   │   ├── llm.py             #   get_llm()          → ChatGroq
+│   │   ├── embeddings.py      #   get_embeddings()   → HuggingFaceEmbeddings
 │   │   └── vectorstore.py     #   get_vector_store() → Chroma (later Qdrant)
 │   │
 │   ├── ingestion/             # documents → chunks → vectors
@@ -69,11 +69,11 @@ documind/
 
 ```python
 # app/providers/llm.py
-from langchain_openai import ChatOpenAI
+from langchain_groq import ChatGroq
 
-def get_llm(settings) -> ChatOpenAI:
-    return ChatOpenAI(model=settings.llm_model, temperature=settings.temperature,
-                      api_key=settings.openai_api_key)
+def get_llm(settings) -> ChatGroq:
+    return ChatGroq(model=settings.llm_model, temperature=settings.temperature,
+                    api_key=settings.groq_api_key)
 ```
 
 2. **A graph of small steps.** The RAG flow is a LangGraph graph. Every new feature is a new node or edge, so the flow stays easy to read.
@@ -95,7 +95,7 @@ v0.4:   START → route ─┬─► chat
 ### Section 1: A working RAG chatbot, end to end
 - 🎓 What we're building, and what "AI system design" means beyond calling an LLM API. A tour of the final architecture.
 - 🎓 RAG in one picture: **Load → Chunk → Embed + Store → Retrieve → Generate**. Why RAG instead of fine-tuning.
-- 🛠️ Setup: `uv`, an OpenAI API key, `.env`, central `config.py`, and `check_setup.py`.
+- 🛠️ Setup: `uv`, a Groq API key, `.env`, central `config.py`, and `check_setup.py`.
 - 🛠️ `naive_rag.py` (about 60 lines of LangChain): the whole pipeline in one file.
 - 🎓 Why a single file breaks down, and LangGraph basics: state, nodes, edges.
 - 🛠️ **Refactor into modules**: `providers/`, `ingestion/`, `retrieval/`, `generation/`, and the RAG flow as a LangGraph graph in `graph/`.

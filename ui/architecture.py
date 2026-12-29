@@ -31,7 +31,7 @@ QUERY = [
     ("Question", "UI · CLI + history", True),
     ("LangGraph", "graph/builder.py", True),
     ("Retriever", "top-k similarity", True),
-    ("Generator", "prompt + ChatOpenAI", True),
+    ("Generator", "prompt + ChatGroq", True),
     ("Answer", "+ cited sources", True),
 ]
 

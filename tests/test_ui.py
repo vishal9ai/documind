@@ -26,8 +26,13 @@ def fresh_state():
 @pytest.fixture
 def offline_app(monkeypatch, tmp_path):
     """The app with a dummy key, an empty temporary store and a scripted fake LLM."""
-    monkeypatch.setenv("OPENAI_API_KEY", "sk-test-not-a-real-key")
+    monkeypatch.setenv("GROQ_API_KEY", "gsk-test-not-a-real-key")
     monkeypatch.setenv("CHROMA_PATH", str(tmp_path / "chroma"))
+    monkeypatch.setattr(
+        builder,
+        "get_embeddings",
+        lambda settings: DeterministicFakeEmbedding(size=8),
+    )
 
     def fake_build_graph(llm, retriever):
         fake_llm = FakeListChatModel(responses=["chat", "Hello! How can I help you today?"])
@@ -40,11 +45,11 @@ def offline_app(monkeypatch, tmp_path):
 
 
 def test_missing_key_shows_setup_instructions(monkeypatch):
-    monkeypatch.setenv("OPENAI_API_KEY", "")  # environment beats .env
+    monkeypatch.setenv("GROQ_API_KEY", "")  # environment beats .env
     app = AppTest.from_file(APP, default_timeout=60).run()
 
     assert not app.exception
-    assert "OPENAI_API_KEY is not set" in app.error[0].value
+    assert "GROQ_API_KEY is not set" in app.error[0].value
 
 
 def test_empty_knowledge_base(offline_app):
